@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Greetings Interaktif</title>
+<style>
+body{
+  font-family: Comic Sans MS;
+  background: linear-gradient(#87ceeb,#b4f0b4);
+  margin:0;padding:20px;
+}
+h1{text-align:center;color:#ff5722;font-size:42px}
+.box{background:white;padding:20px;border-radius:20px;margin:20px auto;width:90%;box-shadow:0 5px 15px #0003}
+table{width:100%;border-collapse:collapse}
+th{background:#4caf50;color:white;font-size:22px;padding:10px}
+td{padding:10px;text-align:center;font-size:20px;cursor:pointer}
+td:hover{background:#fff59d}
+.btn{padding:10px 20px;font-size:18px;border:none;border-radius:10px;cursor:pointer;margin:5px}
+.blue{background:#2196f3;color:white}
+.red{background:#f44336;color:white}
+.green{background:#4caf50;color:white}
+.center{text-align:center}
+
+
+.corner-img{
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  width: 120px;
+  z-index: 999;
+  border-radius: 15px;
+  box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+}
+
+</style>
+</head>
+<body>
+<img src="zaina.png" class="corner-img">
+
+<h1>GREETING INTERAKTIF</h1>
+
+<!-- KOSA KATA -->
+<div class="box">
+
+  
+<h2>Kosa Kata (Klik untuk dengar)</h2>
+<table>
+<tr><th>English</th><th>Indonesia</th></tr>
+<tr><td onclick="speak('Hello')">Hello</td><td>Halo</td></tr>
+<tr><td onclick="speak('Hi')">Hi</td><td>Hai</td></tr>
+<tr><td onclick="speak('Good morning')">Good Morning</td><td>Selamat pagi</td></tr>
+<tr><td onclick="speak('Good afternoon')">Good Afternoon</td><td>Selamat siang</td></tr>
+<tr><td onclick="speak('Good evening')">Good Evening</td><td>Selamat sore</td></tr>
+<tr><td onclick="speak('Good night')">Good Night</td><td>Selamat tidur</td></tr>
+<tr><td onclick="speak('How are you')">How are you?</td><td>Apa kabar?</td></tr>
+<tr><td onclick="speak('Nice to meet you')">Nice to meet you</td><td>Senang bertemu</td></tr>
+<tr><td onclick="speak('See you later')">See you later</td><td>Sampai jumpa</td></tr>
+<tr><td onclick="speak('Welcome')">Welcome</td><td>Selamat datang</td></tr>
+<tr><td onclick="speak('Good bye')">Good bye</td><td>Selamat tinggal</td></tr>
+</table>
+
+<div class="center">
+<button class="btn blue" onclick="repeat()">🔁 Ulangi Terakhir</button>
+</div>
+</div>
+
+
+<!-- VIDEO PEMBELAJARAN -->
+<div class="box">
+<h2>🎬 Video Pembelajaran Greetings</h2>
+<div class="center">
+<iframe width="560" height="315"
+src="videogreetings.mp4"
+title="Video Greetings"
+frameborder="0"
+allowfullscreen></iframe>
+</div>
+</div>
+
+
+<!-- MODE KUIS -->
+<div class="box">
+<h2>🎧 Mode Kuis Tebak Suara</h2>
+<div class="center">
+<button class="btn green" onclick="playQuiz()">▶ Putar Suara</button>
+<p id="quizText" style="font-size:22px"></p>
+<input id="answer" placeholder="Ketik jawaban..." style="font-size:18px">
+<br><br>
+<button class="btn blue" onclick="checkAnswer()">Cek Jawaban</button>
+</div>
+</div>
+
+<!-- REKAM SUARA -->
+<div class="box">
+<h2>🎤 Rekam Suara Kamu</h2>
+<div class="center">
+<button class="btn red" onclick="startRecord()">Mulai Rekam</button>
+<button class="btn green" onclick="stopRecord()">Stop</button>
+<br><br>
+<audio id="player" controls></audio>
+</div>
+</div>
+
+<script>
+let lastText = "";
+let quizWords = ["hello","good morning","good night","welcome","see you later"];
+let currentQuiz = "";
+
+function speak(text){
+  lastText = text;
+  let msg = new SpeechSynthesisUtterance(text);
+  msg.lang = "en-US";
+  msg.rate = 0.8;
+  speechSynthesis.speak(msg);
+}
+
+function repeat(){
+  if(lastText!="") speak(lastText);
+}
+
+function playQuiz(){
+  currentQuiz = quizWords[Math.floor(Math.random()*quizWords.length)];
+  speak(currentQuiz);
+  document.getElementById("quizText").innerText="Apa yang kamu dengar?";
+}
+
+function checkAnswer(){
+  let ans = document.getElementById("answer").value.toLowerCase();
+  if(ans == currentQuiz){
+    alert("Benar! 🎉");
+  } else {
+    alert("Salah 😅 Jawabannya: "+currentQuiz);
+  }
+}
+
+/* Rekam suara */
+let recorder, audioChunks=[];
+async function startRecord(){
+  let stream = await navigator.mediaDevices.getUserMedia({audio:true});
+  recorder = new MediaRecorder(stream);
+  recorder.start();
+  audioChunks=[];
+  recorder.ondataavailable=e=>audioChunks.push(e.data);
+}
+
+function stopRecord(){
+  recorder.stop();
+  recorder.onstop=e=>{
+    let blob = new Blob(audioChunks,{type:"audio/webm"});
+    let url = URL.createObjectURL(blob);
+    document.getElementById("player").src=url;
+  }
+}
+</script>
+
+</body>
+</html>
